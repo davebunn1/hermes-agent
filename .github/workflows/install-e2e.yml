@@ -37,9 +37,11 @@ on:
         required: false
         type: string
         default: '5'
-  schedule:
-    # Every 12 hours, off the hour to avoid the top-of-hour runner crunch.
-    - cron: '20 7,19 * * *'
+  # LOCAL FORK MOD (2026-08-22): schedule trigger removed — this E2E belongs to
+  # upstream (NousResearch/hermes-agent). On this fork it ran every 12h, failed on
+  # stale uv.lock (fork 13 commits behind) + npm registry SSLEOF, and emailed Dave
+  # twice a day. Manual workflow_dispatch still works if ever needed. Re-apply on
+  # upstream sync; do NOT delete this comment block.
   push:
     tags:
       # Release tags only: the repo also carries backup/* and one-off tags.
