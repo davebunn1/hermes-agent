@@ -1380,6 +1380,21 @@ class GatewayKanbanWatchersMixin:
                 default_assignee,
             )
 
+        # Read kanban.assignee_aliases — role-to-profile alias map
+        # (#34171). When a task's assignee is a role name (e.g.
+        # "knucklehead"), map it to a real Hermes profile so the
+        # dispatcher spawns a worker instead of skipping the task as
+        # non-spawnable. The DB still stores the role name; the alias
+        # resolution is done in-memory at dispatch time so the dashboard
+        # continues rendering the correct visual label.
+        assignee_aliases = kanban_cfg.get("assignee_aliases") or None
+        if assignee_aliases:
+            known = ", ".join(sorted(assignee_aliases))
+            logger.info(
+                "kanban dispatcher: assignee_aliases loaded (%d aliases: %s)",
+                len(assignee_aliases), known,
+            )
+
         # Read kanban.max_in_progress_per_profile — per-profile concurrency
         # cap (#21582). When set, no single profile gets more than N
         # workers running at once, even if the global max_in_progress
@@ -1501,6 +1516,7 @@ class GatewayKanbanWatchersMixin:
                     failure_limit=failure_limit,
                     stale_timeout_seconds=stale_timeout_seconds,
                     default_assignee=default_assignee,
+                    assignee_aliases=assignee_aliases,
                     max_in_progress_per_profile=max_in_progress_per_profile,
                     reconcile_orphans=reconcile_orphans,
                 )

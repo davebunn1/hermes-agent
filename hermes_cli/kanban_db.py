@@ -9817,6 +9817,7 @@ def dispatch_once(
     stale_timeout_seconds: int = 0,
     board: Optional[str] = None,
     default_assignee: Optional[str] = None,
+    assignee_aliases: Optional[dict] = None,
     max_in_progress_per_profile: Optional[int] = None,
     reconcile_orphans: bool = True,
 ) -> DispatchResult:
@@ -9852,6 +9853,7 @@ def dispatch_once(
             stale_timeout_seconds=stale_timeout_seconds,
             board=board,
             default_assignee=default_assignee,
+            assignee_aliases=assignee_aliases,
             max_in_progress_per_profile=max_in_progress_per_profile,
             reconcile_orphans=reconcile_orphans,
         )
@@ -9872,6 +9874,7 @@ def dispatch_once(
                 stale_timeout_seconds=stale_timeout_seconds,
                 board=board,
                 default_assignee=default_assignee,
+                assignee_aliases=assignee_aliases,
                 max_in_progress_per_profile=max_in_progress_per_profile,
                 reconcile_orphans=reconcile_orphans,
             )
@@ -9899,6 +9902,7 @@ def _dispatch_once_locked(
     stale_timeout_seconds: int = 0,
     board: Optional[str] = None,
     default_assignee: Optional[str] = None,
+    assignee_aliases: Optional[dict] = None,
     max_in_progress_per_profile: Optional[int] = None,
     reconcile_orphans: bool = True,
 ) -> DispatchResult:
@@ -10115,6 +10119,15 @@ def _dispatch_once_locked(
         if ready_budget is not None and spawned >= ready_budget:
             break
         row_assignee = row["assignee"]
+        # Resolve role alias → real Hermes profile before dispatch
+        # (#34171 — Iron Prairie alias layer). When the task's assignee
+        # is a role name (e.g. "knucklehead") that lives in
+        # kanban.assignee_aliases, swap it for the real profile name so
+        # the profile_exists gate below passes and the dispatcher spawns
+        # a worker. The database assignee column stays as the role name
+        # so the dashboard continues rendering the correct visual label.
+        if row_assignee and assignee_aliases:
+            row_assignee = assignee_aliases.get(row_assignee, row_assignee)
         if not row_assignee:
             # Honour kanban.default_assignee: when the dispatcher hits an
             # unassigned ready task and an operator-configured fallback

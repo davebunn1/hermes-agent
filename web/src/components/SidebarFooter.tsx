@@ -14,11 +14,19 @@ export function SidebarFooter({ status }: SidebarFooterProps) {
         "border-t border-current/10",
       )}
     >
-      <Typography
-        className="font-mono-ui text-xs tabular-nums tracking-[0.08em] text-text-tertiary lowercase"
-      >
-        {status?.version != null ? `v${status.version}` : "—"}
-      </Typography>
+      <div className="flex items-center gap-2">
+        <img
+          src="/dashboard-plugins/agent-office/assets/avatars/electra.png"
+          alt="Electra"
+          className="rounded-full"
+          style={{ width: "48px", height: "48px", objectFit: "cover", border: "1px solid #FF6600" }}
+        />
+        <Typography
+          className="font-mono-ui text-xs tabular-nums tracking-[0.08em] text-text-tertiary lowercase"
+        >
+          {status?.version != null ? `v${status.version}` : "—"}
+        </Typography>
+      </div>
 
       <a
         href="https://nousresearch.com"

@@ -2629,6 +2629,7 @@ def _cmd_dispatch(args: argparse.Namespace) -> int:
         _cfg = load_config()
         _kanban_cfg = _cfg.get("kanban", {}) if isinstance(_cfg, dict) else {}
         default_assignee = (_kanban_cfg.get("default_assignee") or "").strip() or None
+        assignee_aliases = _kanban_cfg.get("assignee_aliases") or None
 
         def _coerce_positive_int(value):
             if value is None:
@@ -2658,6 +2659,7 @@ def _cmd_dispatch(args: argparse.Namespace) -> int:
         max_in_progress_per_profile = None
         max_in_progress = None
         max_spawn = getattr(args, "max", None)
+        assignee_aliases = None
     with kb.connect_closing() as conn:
         res = kb.dispatch_once(
             conn,
@@ -2666,6 +2668,7 @@ def _cmd_dispatch(args: argparse.Namespace) -> int:
             max_in_progress=max_in_progress,
             failure_limit=getattr(args, "failure_limit", kb.DEFAULT_SPAWN_FAILURE_LIMIT),
             default_assignee=default_assignee,
+            assignee_aliases=assignee_aliases,
             max_in_progress_per_profile=max_in_progress_per_profile,
         )
     if getattr(args, "json", False):

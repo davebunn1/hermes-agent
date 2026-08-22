@@ -32,7 +32,7 @@ from gateway.platforms.base import (
     cache_document_from_bytes,
 )
 from .media_cache import ext_for_mime
-from gateway.platforms.helpers import compile_mention_patterns, strip_markdown
+from gateway.platforms.helpers import MessageDeduplicator, compile_mention_patterns, strip_markdown
 
 # Historical BlueBubbles mime→ext maps, preserved verbatim as overrides for
 # the shared dispatch in gateway.platforms.media_cache. Both maps are
@@ -202,6 +202,7 @@ class BlueBubblesAdapter(BasePlatformAdapter):
         self._private_api_enabled: Optional[bool] = None
         self._helper_connected: bool = False
         self._guid_cache: OrderedDict[str, str] = OrderedDict()
+        self._dedup: MessageDeduplicator = MessageDeduplicator()
 
     # ------------------------------------------------------------------
     # API helpers
@@ -577,6 +578,10 @@ class BlueBubblesAdapter(BasePlatformAdapter):
                 res = await self._api_post("/api/v1/message/text", payload)
                 data = res.get("data") or {}
                 msg_id = data.get("guid") or data.get("messageGuid") or "ok"
+                # Register sent message GUID in dedup to prevent echo-loop
+                # when BlueBubbles fires a webhook back for this message.
+                if msg_id and msg_id != "ok":
+                    self._dedup.is_duplicate(msg_id)
                 last = SendResult(
                     success=True, message_id=str(msg_id), raw_response=res
                 )
@@ -877,6 +882,12 @@ class BlueBubblesAdapter(BasePlatformAdapter):
     ) -> Optional[Dict[str, Any]]:
         data = payload.get("data")
         if isinstance(data, dict):
+            # Some BlueBubbles webhook payloads nest the actual message
+            # record under data.message rather than at data top-level.
+            # Recurse into data.message if it's a dict to surface fields
+            # like isFromMe, guid, text, etc.
+            if isinstance(data.get("message"), dict):
+                return data["message"]
             return data
         if isinstance(data, list):
             for item in data:
@@ -931,6 +942,14 @@ class BlueBubblesAdapter(BasePlatformAdapter):
             return web.Response(text="ok")
 
         record = self._extract_payload_record(payload) or {}
+        msg_guid = self._value(
+            record.get("guid"),
+            record.get("messageGuid"),
+            record.get("id"),
+        )
+        if msg_guid and self._dedup.is_duplicate(msg_guid):
+            return web.Response(text="ok")
+
         is_from_me = bool(
             record.get("isFromMe")
             or record.get("fromMe")
