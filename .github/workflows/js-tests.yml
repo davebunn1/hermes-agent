@@ -83,5 +83,15 @@ jobs:
       # ``check:*`` script needs no change here. An empty list is an error and
       # not an empty run, because an empty run reports green after it checks
       # nothing.
+      # LOCAL FORK MOD (2026-08-23): wrap the workspace checks in the retry action —
+      # the TUI virtualHistoryOffsetCache test is timing-sensitive (40ms delay window)
+      # and flakes occasionally on the standard 4-core runner (run 32645666624:
+      # expected adjustScrollTop to be called once, but got 0 times). One retry
+      # self-heals; upstream's 32-core runner rarely sees it. Re-apply on upstream
+      # sync; do NOT delete this comment block.
       - name: Run all workspace checks
-        run: node .github/scripts/run-workspace-checks.mjs
+        uses: ./.github/actions/retry
+        with:
+          command: node .github/scripts/run-workspace-checks.mjs
+          attempts: 2
+          delay: 10
