@@ -55,12 +55,6 @@ jobs:
   flake-check:
     name: nix flake check
     needs: [detect]
-    if: needs.detect.outputs.nix == 'true'
-    # The build compiles the package and its whole dependency closure, so this
-    # takes minutes and not seconds when the cache misses. `nix flake check`
-    # builds 21 checks, and --max-jobs defaults to the core count. It uses the
-    # wider runner with no more configuration.
-    runs-on: ubuntu-latest-32-core
     # LOCAL FORK MOD (2026-08-23): 32-core is a paid larger runner a free
     # fork cannot provision (jobs queue forever) and Nix is not used by this
     # fork's production install (macOS launchd). Skip on fork pushes; still
@@ -68,6 +62,11 @@ jobs:
     # resolves to the base repo there). Re-apply on upstream sync; do NOT
     # delete this comment block.
     if: github.repository == 'NousResearch/hermes-agent' && needs.detect.outputs.nix == 'true'
+    # The build compiles the package and its whole dependency closure, so this
+    # takes minutes and not seconds when the cache misses. `nix flake check`
+    # builds 21 checks, and --max-jobs defaults to the core count. It uses the
+    # wider runner with no more configuration.
+    runs-on: ubuntu-latest-32-core
     timeout-minutes: 60
     steps:
       - name: Checkout code
