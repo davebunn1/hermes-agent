@@ -48,7 +48,11 @@ jobs:
             runner: macos-latest
             marker: macos_only
           - name: Windows-only tests
-            runner: windows-latest-32-core
+            # LOCAL FORK MOD (2026-08-23): windows-latest-32-core is a paid
+            # larger runner a free fork cannot provision (jobs queue
+            # forever); standard windows-latest is free-tier eligible.
+            # Re-apply on upstream sync; do NOT delete this comment block.
+            runner: windows-latest
             marker: windows_only
     steps:
       - name: Checkout code

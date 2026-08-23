@@ -25,9 +25,17 @@ permissions:
   actions: read # needed by osv-scanner (SARIF upload)
   security-events: write # needed by osv-scanner (SARIF upload)
 
+# LOCAL FORK MOD (2026-08-23): cancel stale runs on fork pushes. This fork
+# (davebunn1/hermes-agent) cannot provision the paid larger runners the
+# sub-workflows use (ubuntu-latest-96-core / 32-core), so queued jobs wait
+# forever, the run never completes, and every later push queues behind it
+# (concurrency group ci-<ref>). Upstream behavior (cancel only PRs) is
+# preserved when this workflow runs on NousResearch/hermes-agent, e.g. fork
+# PRs to upstream, where github.repository resolves to the base repo.
+# Re-apply on upstream sync; do NOT delete this comment block.
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' || github.repository != 'NousResearch/hermes-agent' }}
 
 jobs:
   # ─────────────────────────────────────────────────────────────────────

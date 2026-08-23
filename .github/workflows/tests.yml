@@ -22,6 +22,14 @@ jobs:
     # 82s). A second slice divides work that is already at that floor, and
     # adds a second setup.
     runs-on: ubuntu-latest-96-core
+    # LOCAL FORK MOD (2026-08-23): the full suite needs the 96-core paid
+    # runner, which free-tier forks cannot provision (jobs queue forever).
+    # Skip this job on fork pushes; it still runs on NousResearch PRs via the
+    # fork's workflow files (github.repository resolves to the base repo
+    # there). The e2e job below runs on a standard runner and still covers
+    # the fork's Python surface. Re-apply on upstream sync; do NOT delete
+    # this comment block.
+    if: github.repository == 'NousResearch/hermes-agent'
     timeout-minutes: 30
     steps:
       - name: Checkout code
