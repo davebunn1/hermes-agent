@@ -40,7 +40,8 @@ test_durations.json
 .pytest-cache/
 tmp/
 iron-prairie-video/
-app.py
+# LOCAL FORK MOD (2026-08-23): personal MN driver's-test app. Re-apply on upstream sync.
+/app.py
 temp_vision_images/
 hermes-*/*
 examples/

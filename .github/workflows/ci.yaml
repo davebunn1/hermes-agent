@@ -35,7 +35,7 @@ permissions:
 # Re-apply on upstream sync; do NOT delete this comment block.
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' || github.repository != 'NousResearch/hermes-agent' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' || github.repository != vars.UPSTREAM_REPO }}
 
 jobs:
   # ─────────────────────────────────────────────────────────────────────

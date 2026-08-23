@@ -20,6 +20,8 @@ jobs:
     # This job builds the renderer and the electron bundle, then drives a real
     # Electron app under xvfb. vite, tsc and the Playwright workers all scale
     # with the core count.
+    # LOCAL FORK MOD (2026-08-23): fork gate for the paid 32-core runner (F1). This workflow is dormant upstream (ci.yaml disables the call with false &&); if upstream re-enables it, this gate keeps the fork from queueing a 32-core job forever. Upstream's own ungated files run for upstream PRs. Re-apply on upstream sync; do NOT delete this comment block.
+    if: github.repository == 'NousResearch/hermes-agent'
     runs-on: ubuntu-latest-32-core
     timeout-minutes: 20
     outputs:

@@ -1,9 +1,7 @@
 name: Build Skills Index
 
 on:
-  schedule:
-    # Run twice daily: 6 AM and 6 PM UTC
-    - cron: "0 6,18 * * *"
+  # LOCAL FORK MOD (2026-08-23): schedule trigger removed (F12) - upstream-owned scheduled run; on this fork it wastes Actions minutes. Manual workflow_dispatch still works. Re-apply on upstream sync; do NOT delete this comment block.
   workflow_dispatch: # Manual trigger
   push:
     branches: [main]

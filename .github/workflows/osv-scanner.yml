@@ -25,10 +25,7 @@ name: OSV-Scanner
 
 on:
   workflow_call:
-  schedule:
-    # Weekly scan against main — catches CVEs published after merge for
-    # deps that haven't changed since.
-    - cron: '0 9 * * 1'
+  # LOCAL FORK MOD (2026-08-23): schedule trigger removed (F12) - upstream-owned scheduled run; on this fork it wastes Actions minutes. Manual workflow_dispatch still works. Re-apply on upstream sync; do NOT delete this comment block.
   workflow_dispatch:
 
 permissions:

@@ -23,13 +23,12 @@ permissions:
 # merge would leave the next PR to build from nothing.
 # LOCAL FORK MOD (2026-08-23): on this fork, cancel stale runs on push —
 # the 32-core flake-check job cannot get a paid larger runner here, queues
-# forever, and would block every later push on the same ref. Upstream
-# behavior is preserved on NousResearch PRs (github.repository resolves to
-# the base repo there). Re-apply on upstream sync; do NOT delete this
-# comment block.
+# forever, and would block every later push on the same ref.
+# Upstream PRs run upstream's own ungated files; this gate only affects fork runs.
+# Re-apply on upstream sync; do NOT delete this comment block.
 concurrency:
   group: nix-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' || github.repository != 'NousResearch/hermes-agent' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' || github.repository != vars.UPSTREAM_REPO }}
 
 jobs:
   # A `paths:` filter cannot gate this workflow correctly. The flake packages
@@ -57,11 +56,10 @@ jobs:
     needs: [detect]
     # LOCAL FORK MOD (2026-08-23): 32-core is a paid larger runner a free
     # fork cannot provision (jobs queue forever) and Nix is not used by this
-    # fork's production install (macOS launchd). Skip on fork pushes; still
-    # runs on NousResearch PRs via the fork's workflow files (github.repository
-    # resolves to the base repo there). Re-apply on upstream sync; do NOT
-    # delete this comment block.
-    if: github.repository == 'NousResearch/hermes-agent' && needs.detect.outputs.nix == 'true'
+    # fork's production install (macOS launchd). Skip on fork pushes.
+    # Upstream PRs run upstream's own ungated files; this gate only affects fork runs.
+    # Re-apply on upstream sync; do NOT delete this comment block.
+    if: github.repository == vars.UPSTREAM_REPO && needs.detect.outputs.nix == 'true'
     # The build compiles the package and its whole dependency closure, so this
     # takes minutes and not seconds when the cache misses. `nix flake check`
     # builds 21 checks, and --max-jobs defaults to the core count. It uses the
